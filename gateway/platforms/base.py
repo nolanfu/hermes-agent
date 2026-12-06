@@ -4161,8 +4161,11 @@ class BasePlatformAdapter(_SessionModelSettingsMixin, ABC):
                 chat_id=event.source.chat_id, content=text_content, reply_to=reply_to, metadata=metadata)
             stop_reply_clock(delivery_adapter, event.source.chat_id, result)
             return result
-        return await ledger_bracket(self, event, session_key, text_content, _send,
-                                    is_ephemeral_response=is_ephemeral_response)
+        result, delivery_adapter = await ledger_bracket(self, event, session_key, text_content, _send,
+                                                        is_ephemeral_response=is_ephemeral_response)
+        from gateway.final_delivery_event import emit_final_delivered
+        emit_final_delivered(event, session_key, result)  # fork: plugins learn the sent message IDs
+        return result, delivery_adapter
 
     async def ledger_attempted_final(self, event: MessageEvent, session_key: str, response: str, *,
                                      error: str) -> bool:
