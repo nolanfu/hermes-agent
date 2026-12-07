@@ -1503,6 +1503,7 @@ Every payload is additive and event-specific; there is no monolithic gateway pay
 | `message_deleted` | discord | `chat_id: str`, `message_id: str`, `thread_id: str \| None`, `author_id: str \| None`. Discord's delete event does not identify the deleter; the authorized source is the deleted message's author, and uncached deletions never fire. |
 | `thread_created` | discord | `thread_id: str`, `parent_chat_id: str \| None`, `name: str \| None`, `owner_id: str \| None`. |
 | `thread_renamed` | discord | `thread_id: str`, `parent_chat_id: str \| None`, `old_name: str \| None`, `new_name: str`. Fired only when the name actually changed; other thread updates (archive, slowmode, tags) are dropped. Discord's thread-update event carries no actor, so the thread owner is the authorized source. |
+| `final_delivered` | every adapter whose `SendResult` carries ids (fork: nolanfu/hermes-agent) | `chat_id: str`, `thread_id: str \| None`, `session_key: str`, `inbound_message_id: str \| None` (the message the turn answered), `message_ids: list[str]` (send order; a split reply lists every chunk), `success: bool`. Fired once per delivered non-streamed final (normal and queued-first-response lanes, both through `send_final_ledgered`); not fired for streamed replies, attachments, failed sends or ledger redelivery. |
 
 The bot's own progressive message edits (streaming) never fire `message_edited` on Discord — bot-authored events are dropped at the fire-site.
 
